@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF ខ្មែរ - By Singha</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;600;700;900&family=Hanuman:wght@400;700&display=swap');
+
+:root {
+  --red:#E63946; --red-dark:#c1121f; --red-light:#ff6b6b;
+  --cream:#FFF8F0; --dark:#1a1a2e; --dark2:#16213e; --mid:#0f3460;
+  --gold:#F4A261; --gold2:#E76F51;
+  --gray:#f0f0f0; --text-muted:#888; --border:#e0e0e0;
+  --shadow:0 8px 32px rgba(230,57,70,0.12); --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans Khmer','Hanuman',sans-serif;background:var(--cream);color:var(--dark);min-height:100vh;}
+
+header{background:linear-gradient(135deg,var(--dark),var(--dark2) 50%,var(--mid));position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.3);}
+.header-inner{max-width:1200px;margin:0 auto;padding:16px 32px;display:flex;align-items:center;gap:14px;}
+.logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--red),var(--gold2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 14px rgba(230,57,70,.4);}
+.logo-text{color:#fff;font-size:22px;font-weight:900;}
+.logo-text span{color:var(--red-light);}
+
+.hero{background:linear-gradient(135deg,var(--dark),var(--mid));padding:60px 32px;text-align:center;color:#fff;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at center,rgba(230,57,70,.08),transparent 60%);}
+.hero h1{font-size:clamp(24px,5vw,48px);font-weight:900;margin-bottom:14px;line-height:1.2;}
+.hero h1 span{background:linear-gradient(90deg,var(--red-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:16px;opacity:.8;max-width:540px;margin:0 auto;line-height:1.7;}
+
+.tools-section{max-width:1200px;margin:0 auto;padding:48px 24px;}
+.section-title{text-align:center;font-size:24px;font-weight:800;margin-bottom:32px;}
+.section-title span{color:var(--red);}
+
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:44px;}
+.tool-card{background:#fff;border-radius:var(--radius);padding:24px 16px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .2s;box-shadow:0 2px 12px rgba(0,0,0,.06);color:var(--dark);display:flex;flex-direction:column;align-items:center;gap:10px;}
+.tool-card:hover{border-color:var(--red);transform:translateY(-4px);box-shadow:var(--shadow);}
+.tool-card.active{border-color:var(--red);background:linear-gradient(135deg,#fff5f5,#fff);box-shadow:var(--shadow);}
+.tool-icon{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.tool-icon.red{background:linear-gradient(135deg,#ffe5e5,#ffcccc);}
+.tool-icon.blue{background:linear-gradient(135deg,#e5f0ff,#cce0ff);}
+.tool-icon.green{background:linear-gradient(135deg,#e5fff0,#ccffdd);}
+.tool-icon.orange{background:linear-gradient(135deg,#fff5e5,#ffe0cc);}
+.tool-icon.purple{background:linear-gradient(135deg,#f5e5ff,#e8ccff);}
+.tool-icon.teal{background:linear-gradient(135deg,#e5fffd,#ccfff8);}
+.tool-name{font-size:13px;font-weight:700;line-height:1.4;}
+
+.panel{display:none;background:#fff;border-radius:22px;padding:40px;box-shadow:0 4px 40px rgba(0,0,0,.08);}
+.panel.active{display:block;}
+.panel-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;}
+.panel-title{font-size:22px;font-weight:800;}
+.panel-desc{font-size:13px;color:var(--text-muted);margin-top:3px;}
+
+.dropzone{border:2.5px dashed var(--border);border-radius:14px;padding:44px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--gray);position:relative;}
+.dropzone:hover,.dropzone.drag-over{border-color:var(--red);background:#fff5f5;}
+.dropzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.dropzone-icon{font-size:44px;margin-bottom:12px;}
+.dropzone h3{font-size:16px;font-weight:700;margin-bottom:5px;}
+.dropzone p{color:var(--text-muted);font-size:13px;}
+.btn-select{display:inline-block;margin-top:12px;background:var(--red);color:#fff;padding:8px 20px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:700;border:none;cursor:pointer;}
+.btn-select:hover{background:var(--red-dark);}
+
+.file-list{margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+.file-item{display:flex;align-items:center;gap:11px;background:var(--gray);border-radius:9px;padding:10px 13px;font-size:13px;}
+.file-item .file-icon{font-size:19px;}
+.file-item .file-name{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-item .file-size{color:var(--text-muted);font-size:11px;white-space:nowrap;}
+.file-item .remove-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:16px;transition:color .2s;}
+.file-item .remove-btn:hover{color:var(--red);}
+
+.settings-row{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0;align-items:flex-end;}
+.setting-group{display:flex;flex-direction:column;gap:5px;}
+.setting-group label{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.setting-group select,.setting-group input[type=number]{font-family:inherit;font-size:13px;padding:8px 12px;border:2px solid var(--border);border-radius:8px;background:#fff;color:var(--dark);outline:none;transition:border-color .2s;}
+.setting-group select:focus,.setting-group input:focus{border-color:var(--red);}
+
+.process-btn{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;padding:12px 30px;border-radius:11px;font-family:inherit;font-size:15px;font-weight:800;border:none;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(230,57,70,.35);margin-top:12px;}
+.process-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(230,57,70,.45);}
+.process-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+
+.progress-bar-wrap{margin:16px 0;display:none;}
+.progress-bar-wrap.visible{display:block;}
+.progress-bar-bg{height:6px;background:var(--gray);border-radius:99px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold2));border-radius:99px;transition:width .3s;width:0%;}
+.progress-text{font-size:11px;color:var(--text-muted);margin-top:5px;}
+
+.result-area{margin-top:18px;display:none;}
+.result-area.visible{display:block;}
+.result-card{background:linear-gradient(135deg,#f0fff4,#e6ffed);border:2px solid #b7f5c8;border-radius:13px;padding:16px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.result-info h4{font-size:14px;font-weight:700;color:#2d6a4f;}
+.result-info p{font-size:12px;color:#52b788;margin-top:2px;}
+.download-btn{display:inline-flex;align-items:center;gap:7px;background:#2d6a4f;color:#fff;padding:9px 18px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:background .2s;white-space:nowrap;}
+.download-btn:hover{background:#1b4332;}
+
+.pages-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:8px;margin-top:14px;}
+.page-thumb{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;}
+.page-thumb canvas{border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.12);width:100%!important;height:auto!important;border:2px solid transparent;transition:border-color .2s;}
+.page-thumb.selected canvas{border-color:var(--red);}
+.page-thumb span{font-size:10px;color:var(--text-muted);font-weight:600;}
+
+/* ── PHOTO SIZE CARDS ── */
+.size-cards-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.size-card{flex:1;min-width:100px;max-width:150px;border:2.5px solid var(--border);border-radius:13px;padding:14px 8px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;user-select:none;}
+.size-card:hover{border-color:var(--red);background:#fff8f8;}
+.size-card.active{border-color:var(--red);background:linear-gradient(135deg,#fff2f2,#fff);box-shadow:0 4px 14px rgba(230,57,70,.15);}
+.size-badge{display:inline-block;background:#f0f0f0;color:#666;font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px;}
+.size-card.active .size-badge{background:var(--red);color:#fff;}
+.size-dim{font-size:18px;font-weight:900;color:var(--dark);}
+.size-card.active .size-dim{color:var(--red);}
+.size-count{font-size:11px;font-weight:700;color:#aaa;margin-top:5px;}
+.size-card.active .size-count{color:var(--red-dark);}
+
+/* ── PREVIEW ── */
+.preview-outer{margin-top:22px;padding:20px;background:#f8f8f8;border-radius:14px;}
+.preview-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:12px;}
+.preview-inner{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;}
+.preview-canvas-wrap canvas{border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.14);display:block;width:200px;}
+.preview-stats{flex:1;min-width:180px;display:flex;flex-direction:column;gap:10px;}
+.stat-box{background:#fff;border-radius:10px;padding:11px 14px;border:1.5px solid var(--border);}
+.stat-box-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);}
+.stat-box-value{font-size:20px;font-weight:900;color:var(--dark);margin-top:1px;line-height:1;}
+.stat-box-value small{font-size:12px;font-weight:400;color:var(--text-muted);}
+.crop-note{font-size:12px;color:#666;line-height:1.5;padding:10px 14px;background:#fffde7;border-radius:8px;border-left:3px solid var(--gold);}
+
+footer{background:var(--dark);color:rgba(255,255,255,.45);text-align:center;padding:26px;font-size:13px;margin-top:40px;}
+footer strong{color:var(--red-light);}
+
+.notif{position:fixed;bottom:22px;right:22px;background:var(--dark);color:#fff;padding:12px 18px;border-radius:11px;font-size:13px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.28);z-index:9999;transform:translateY(70px);opacity:0;transition:all .3s;max-width:280px;}
+.notif.show{transform:translateY(0);opacity:1;}
+.notif.error{background:var(--red);}
+.notif.success{background:#2d6a4f;}
+
+.img-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;margin-top:12px;}
+.img-preview-grid img{width:100%;height:100px;object-fit:cover;border-radius:7px;box-shadow:0 2px 7px rgba(0,0,0,.11);}
+
+.step-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:8px;display:block;}
+
+@media(max-width:640px){
+  .panel{padding:20px 14px;}
+  .hero{padding:32px 16px;}
+  .tools-section{padding:26px 14px;}
+  .tools-grid{grid-template-columns:repeat(3,1fr);gap:9px;}
+  .tool-card{padding:14px 8px;}
+  .tool-icon{width:40px;height:40px;font-size:19px;}
+  .tool-name{font-size:11px;}
+  .size-card{min-width:75px;}
+  .preview-canvas-wrap canvas{width:150px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-icon">📄</div>
+    <div class="logo-text">PDF <span>ខ្មែរ</span></div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>ជំនួយការ <span>PDF</span> ជាភាសាខ្មែរ</h1>
+  <p>ផ្គុំរួម ចែក បំប្លែង និងកែសម្រួលឯកសារ PDF ងាយស្រួល រហ័ស</p>
+</div>
+
+<div class="tools-section">
+  <p class="section-title">ជ្រើសរើស<span>ជំនួយការ</span>ដែលអ្នកត្រូវការ</p>
+
+  <div class="tools-grid">
+    <div class="tool-card" onclick="openTool('merge')">
+      <div class="tool-icon red">🔗</div><div class="tool-name">ផ្គុំរួម PDF</div>
+    </div>
+    <div class="tool-card" onclick="openTool('split')">
+      <div class="tool-icon blue">✂️</div><div class="tool-name">ចែក ឬ បំបែក PDF</div>
+    </div>
+    <div class="tool-card" onclick="openTool('pdf2img')">
+      <div class="tool-icon green">🖼️</div><div class="tool-name">PDF → រូបភាព</div>
+    </div>
+    <div class="tool-card" onclick="openTool('img2pdf')">
+      <div class="tool-icon orange">📑</div><div class="tool-name">រូបភាព → PDF</div>
+    </div>
+    <div class="tool-card" onclick="openTool('grayscale')">
+      <div class="tool-icon purple">🎨</div><div class="tool-name">ប្រែទៅខ្មៅស</div>
+    </div>
+    <div class="tool-card" onclick="openTool('a4print')">
+      <div class="tool-icon teal">🖨️</div><div class="tool-name">ដាក់រូបលើ ឬ ធ្វើរូបលើ ក្រដាស A4</div>
+    </div>
+  </div>
+
+  <!-- MERGE -->
+  <div id="panel-merge" class="panel">
+    <div class="panel-header">
+      <div class="tool-icon red" style="width:52px;height:52px;font-size:24px">🔗</div>
+      <div><div class="panel-title">ផ្គុំរួម PDF</div><div class="panel-desc">រួមបញ្ចូល PDF ច្រើនឯកសារទៅជាឯកសារតែមួយ</div></div>
+    </div>
+    <div class="dropzone" id="dz-merge" ondragover="handleDrag(event,'merge')" ondrop="handleDrop(event,'merge')">
+      <input type="file" accept=".pdf" multiple onchange="addFiles(event,'merge')">
+      <div class="dropzone-icon">📂</div>
+      <h3>ទម្លាក់ PDF នៅទីនេះ</h3>
+      <p>ជ្រើសបានច្រើន</p>
+      <button class="btn-select" onclick="event.stopPropagation()">ជ្រើសឯកសារ</button>
+    </div>
+    <div class="file-list" id="fl-merge"></div>
+    <button class="process-btn" onclick="mergePDFs()">🔗 ផ្គុំឥឡូវ</button>
+    <div class="progress-bar-wrap" id="prog-merge"><div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-merge-fill"></div></div><div class="progress-text" id="prog-merge-text"></div></div>
+    <div class="result-area" id="res-merge"></div>
+  </div>
+
+  <!-- SPLIT -->
+  <div id="panel-split" class="panel">
+    <div class="panel-header">
+      <div class="tool-icon blue" style="width:52px;height:52px;font-size:24px">✂️</div>
+      <div><div class="panel-title">ចែក PDF</div><div class="panel-desc">ចែក PDF ជាឯកសារច្រើន ឬជ្រើសទំព័រ</div></div>
+    </div>
+    <div class="dropzone" id="dz-split" ondragover="handleDrag(event,'split')" ondrop="handleDrop(event,'split')">
+      <input type="file" accept=".pdf" onchange="addFiles(event,'split')">
+      <div class="dropzone-icon">📄</div>
+      <h3>ទម្លាក់ PDF នៅទីនេះ</h3>
+      <p>PDF ១ ឯកសារ</p>
+      <button class="btn-select" onclick="event.stopPropagation()">ជ្រើស PDF</button>
+    </div>
+    <div class="file-list" id="fl-split"></div>
+    <div class="settings-row" id="split-settings" style="display:none">
+      <div class="setting-group">
+        <label>របៀប</label>
+        <select id="split-mode" onchange="toggleSplitMode()">
+          <option value="all">ចែករៀងរាល់ទំព័រ</option>
+          <option value="range">ជ្រើសទំព័រ</option>
+          <option value="every">រៀងរាល់ N ទំព័រ</option>
+        </select>
+      </div>
+      <div class="setting-group" id="split-n-group" style="display:none">
+        <label>ចែករៀងរាល់</label>
+        <input type="number" id="split-n" value="1" min="1" style="width:65px">
+      </div>
+    </div>
+    <div id="split-pages-preview" style="display:none">
+      <p style="font-size:12px;color:var(--text-muted);margin-top:12px">ចុចលើទំព័រ ដើម្បីជ្រើស/មិនជ្រើស</p>
+      <div class="pages-grid" id="pages-grid"></div>
+    </div>
+    <button class="process-btn" onclick="splitPDF()" id="btn-split" style="display:none">✂️ ចែកឥឡូវ</button>
+    <div class="progress-bar-wrap" id="prog-split"><div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-split-fill"></div></div><div class="progress-text" id="prog-split-text"></div></div>
+    <div class="result-area" id="res-split"></div>
+  </div>
+
+  <!-- PDF → IMAGE -->
+  <div id="panel-pdf2img" class="panel">
+    <div class="panel-header">
+      <div class="tool-icon green" style="width:52px;height:52px;font-size:24px">🖼️</div>
+      <div><div class="panel-title">PDF → រូបភាព</div><div class="panel-desc">បំប្លែង PDF ទំព័រនីមួយៗទៅជា PNG ឬ JPG</div></div>
+    </div>
+    <div class="dropzone" id="dz-pdf2img" ondragover="handleDrag(event,'pdf2img')" ondrop="handleDrop(event,'pdf2img')">
+      <input type="file" accept=".pdf" onchange="addFiles(event,'pdf2img')">
+      <div class="dropzone-icon">📄</div>
+      <h3>ទម្លាក់ PDF នៅទីនេះ</h3>
+      <p>PDF ១ ឯកសារ</p>
+      <button class="btn-select" onclick="event.stopPropagation()">ជ្រើស PDF</button>
+    </div>
+    <div class="file-list" id="fl-pdf2img"></div>
+    <div class="settings-row">
+      <div class="setting-group"><label>ទម្រង់</label>
+        <select id="img-format"><option value="png">PNG</option><option value="jpeg">JPG</option></select></div>
+      <div class="setting-group"><label>DPI / គុណភាព</label>
+        <select id="img-dpi"><option value="1">72 DPI</option><option value="2" selected>150 DPI</option><option value="3">300 DPI</option></select></div>
+    </div>
+    <button class="process-btn" onclick="pdfToImages()">🖼️ បំប្លែងឥឡូវ</button>
+    <div class="progress-bar-wrap" id="prog-pdf2img"><div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-pdf2img-fill"></div></div><div class="progress-text" id="prog-pdf2img-text"></div></div>
+    <div class="result-area" id="res-pdf2img"></div>
+  </div>
+
+  <!-- IMAGE → PDF -->
+  <div id="panel-img2pdf" class="panel">
+    <div class="panel-header">
+      <div class="tool-icon orange" style="width:52px;height:52px;font-size:24px">📑</div>
+      <div><div class="panel-title">រូបភាព → PDF</div><div class="panel-desc">បំប្លែងរូបភាព JPG/PNG ច្រើន ទៅជា PDF</div></div>
+    </div>
+    <div class="dropzone" id="dz-img2pdf" ondragover="handleDrag(event,'img2pdf')" ondrop="handleDrop(event,'img2pdf')">
+      <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="addFiles(event,'img2pdf')">
+      <div class="dropzone-icon">🖼️</div>
+      <h3>ទម្លាក់រូបភាព</h3>
+      <p>JPG, PNG, WEBP (ជ្រើសបានច្រើន)</p>
+      <button class="btn-select" onclick="event.stopPropagation()">ជ្រើសរូបភាព</button>
+    </div>
+    <div class="file-list" id="fl-img2pdf"></div>
+    <div class="settings-row">
+      <div class="setting-group"><label>ទំហំទំព័រ</label>
+        <select id="img2pdf-size"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">ស្របរូបភាព</option></select></div>
+      <div class="setting-group"><label>ទិសដៅ</label>
+        <select id="img2pdf-orient"><option value="auto">ស្វ័យប្រវត្តិ</option><option value="portrait">បញ្ឈរ</option><option value="landscape">សេរ</option></select></div>
+    </div>
+    <button class="process-btn" onclick="imagesToPDF()">📑 បំប្លែងឥឡូវ</button>
+    <div class="progress-bar-wrap" id="prog-img2pdf"><div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-img2pdf-fill"></div></div><div class="progress-text" id="prog-img2pdf-text"></div></div>
+    <div class="result-area" id="res-img2pdf"></div>
+  </div>
+
+  <!-- GRAYSCALE -->
+  <div id="panel-grayscale" class="panel">
+    <div class="panel-header">
+      <div class="tool-icon purple" style="width:52px;height:52px;font-size:24px">🎨</div>
+      <div><div class="panel-title">ប្រែ PDF ទៅខ្មៅ-ស</div><div class="panel-desc">បំប្លែង PDF ពណ៌ → ខ្មៅ-ស (Grayscale)</div></div>
+    </div>
+    <div class="dropzone" id="dz-grayscale" ondragover="handleDrag(event,'grayscale')" ondrop="handleDrop(event,'grayscale')">
+      <input type="file" accept=".pdf" onchange="addFiles(event,'grayscale')">
+      <div class="dropzone-icon">🎨</div>
+      <h3>ទម្លាក់ PDF នៅទីនេះ</h3>
+      <p>PDF ១ ឯកសារ</p>
+      <button class="btn-select" onclick="event.stopPropagation()">ជ្រើស PDF</button>
+    </div>
+    <div class="file-list" id="fl-grayscale"></div>
+    <div style="margin-top:12px;background:#f9f0ff;border-radius:9px;padding:12px;font-size:12px;color:#6b21a8">
+      ℹ️ ការប្រែទៅខ្មៅ-ស នឹងបំប្លែង PDF ទំព័រទំព័រ ហើយស្ថាបនាជា PDF ថ្មី
+    </div>
+    <button class="process-btn" onclick="grayscalePDF()">🎨 ប្រែឥឡូវ</button>
+    <div class="progress-bar-wrap" id="prog-grayscale"><div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-grayscale-fill"></div></div><div class="progress-text" id="prog-grayscale-text"></div></div>
+    <div class="result-area" id="res-grayscale"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       A4 PHOTO PRINT
+  ═══════════════════════════════════════ -->
+  <div id="panel-a4print" class="panel">
+    <div class="panel-header">
+      <div class="tool-icon teal" style="width:52px;height:52px;font-size:24px">🖨️</div>
+      <div>
+        <div class="panel-title">រូបចំណាំ → A4</div>
+        <div class="panel-desc">ប្រែទំហំរូបភាពទៅ 3×4 ឬ 4×6 ហើយដាក់ច្រើនក្បាល ក្នុង A4 ១ ទំព័រ</div>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <span class="step-label">① ជ្រើសទំហំដែលអ្នកចង់បាន</span>
+    <div class="size-cards-row" id="size-cards-row"></div>
+
+    <!-- Step 2 -->
+    <span class="step-label">② ជ្រើសរូបភាព (១ រូប)</span>
+    <div class="dropzone" id="dz-a4print" ondragover="handleDrag(event,'a4print')" ondrop="handleDrop(event,'a4print')">
+      <input type="file" accept="image/jpeg,image/png,image/webp" onchange="addFiles(event,'a4print')">
+      <div class="dropzone-icon">📸</div>
+      <h3>ទម្លាក់រូប/ID Photo</h3>
+      <p>JPG · PNG · WEBP · នឹង copy ដោយស្វ័យប្រវត្ដ · រូបត្រូវបានកាត់ (crop) ឲ្យត្រូវទំហំ</p>
+      <button class="btn-select" onclick="event.stopPropagation()">ជ្រើសរូបភាព</button>
+    </div>
+    <div class="file-list" id="fl-a4print"></div>
+
+    <!-- Step 3 -->
+    <span class="step-label" style="margin-top:18px">③ ជម្រើស</span>
+    <div class="settings-row">
+      <div class="setting-group">
+        <label>ចំនួនច្បាប់</label>
+        <input type="number" id="a4-copies" value="0" min="0" max="200" style="width:80px" oninput="updatePreview()">
+        <span style="font-size:10px;color:var(--text-muted)">0 = ពេញ A4</span>
+      </div>
+      <div class="setting-group">
+        <label>ចន្លោះ (mm)</label>
+        <input type="number" id="a4-gap" value="3" min="0" max="15" style="width:65px" oninput="updatePreview()">
+      </div>
+      <div class="setting-group">
+        <label>គែម (mm)</label>
+        <input type="number" id="a4-margin" value="8" min="0" max="25" style="width:65px" oninput="updatePreview()">
+      </div>
+      <div class="setting-group">
+        <label>បន្ទាត់កាត់</label>
+        <select id="a4-cutlines" onchange="updatePreview()">
+          <option value="yes">✂️ មាន</option>
+          <option value="no">គ្មាន</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div id="a4-preview-outer" class="preview-outer" style="display:none">
+      <div class="preview-label">④ Preview — A4 ១ ទំព័រ</div>
+      <div class="preview-inner">
+        <div class="preview-canvas-wrap">
+          <canvas id="a4-preview-canvas"></canvas>
+        </div>
+        <div class="preview-stats">
+          <div class="stat-box">
+            <div class="stat-box-label">ទំហំរូបនីមួយៗ</div>
+            <div class="stat-box-value" id="prev-size">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">ចំនួនក្នុង A4</div>
+            <div class="stat-box-value" id="prev-count">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">ប្លង់ (cols × rows)</div>
+            <div class="stat-box-value" id="prev-grid">—</div>
+          </div>
+          <div class="crop-note">
+            ✂️ រូបភាពនឹងត្រូវបានកាត់ (cover crop) ឲ្យបានត្រឹមត្រូវ ជំនួសឲ្យការ squeeze ឬ stretch ។
+            រូបដែលល្អបំផុតមានទំហំ <strong id="ideal-ratio">—</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="process-btn" onclick="a4PrintPDF()">🖨️ បង្កើត PDF — ត្រៀមបោះពុម្ព</button>
+    <div class="progress-bar-wrap" id="prog-a4print"><div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-a4print-fill"></div></div><div class="progress-text" id="prog-a4print-text"></div></div>
+    <div class="result-area" id="res-a4print"></div>
+  </div>
+
+</div><!-- end .tools-section -->
+
+<footer>©️ 2025 <strong>PDF ខ្មែរ</strong> — ឯកជន · ឯកសាររបស់អ្នកមិនត្រូវបានផ្ញើទៅម៉ាស៊ីនណាទេ</footer>
+<div class="notif" id="notif"></div>
+
+<script>
+'use strict';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ─── STATE ─── */
+const files={merge:[],split:[],pdf2img:[],img2pdf:[],grayscale:[],a4print:[]};
+let splitSelectedPages=[],splitTotalPages=0;
+
+/* ─────────────────────────────────────
+   PHOTO SIZE DEFINITIONS
+   wCm × hCm = the EXACT printed size
+   The image is cover-cropped to this ratio.
+───────────────────────────────────── */
+const SIZES={
+  '3x4':  {label:'3×4 cm',  wCm:3,    hCm:4,    badge:'ប័ណ្ណ ID ខ្មែរ'},
+  '4x6':  {label:'4×6 cm',  wCm:4,    hCm:6,    badge:'រូបធម្មតា'},
+  '2x2':  {label:'2×2 inch',wCm:5.08, hCm:5.08, badge:'Visa / US'},
+  '35x45':{label:'3.5×4.5', wCm:3.5,  hCm:4.5,  badge:'ប័ណ្ណ EU'},
+};
+let curSize='3x4';
+let photoImg=null; // HTMLImageElement of loaded photo
+
+/* ─── INIT ─── */
+function init(){
+  buildSizeCards();
+  openTool('merge');
+}
+
+/* ─── SIZE CARDS ─── */
+function buildSizeCards(){
+  const row=document.getElementById('size-cards-row');
+  row.innerHTML='';
+  const marginMM=parseFloat(document.getElementById('a4-margin')?.value??8)||8;
+  const gapMM=parseFloat(document.getElementById('a4-gap')?.value??3)||3;
+  Object.entries(SIZES).forEach(([key,s])=>{
+    const {cols,rows}=calcLayout(s,marginMM,gapMM);
+    const perPage=cols*rows;
+    const card=document.createElement('div');
+    card.className='size-card'+(key===curSize?' active':'');
+    card.id='sc-'+key;
+    card.innerHTML=`<div class="size-badge">${s.badge}</div>
+      <div class="size-dim">${s.label}</div>
+      <div class="size-count">${perPage} ក្បាល / A4</div>`;
+    card.onclick=()=>selectSize(key);
+    row.appendChild(card);
+  });
+}
+
+function selectSize(key){
+  curSize=key;
+  buildSizeCards();
+  updatePreview();
+}
+
+/* ─── LAYOUT CALCULATOR ─── */
+function calcLayout(s,marginMM,gapMM){
+  const pW=s.wCm*10, pH=s.hCm*10;
+  const cols=Math.max(1,Math.floor((210-marginMM*2+gapMM)/(pW+gapMM)));
+  const rows=Math.max(1,Math.floor((297-marginMM*2+gapMM)/(pH+gapMM)));
+  return{cols,rows};
+}
+
+/* ─── OPEN TOOL ─── */
+function openTool(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById('panel-'+id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ─── NOTIFICATIONS ─── */
+function showNotif(msg,type=''){
+  const n=document.getElementById('notif');
+  n.textContent=msg; n.className='notif show '+type;
+  clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove('show'),3000);
+}
+
+/* ─── FILE HANDLING ─── */
+function handleDrag(e,tool){e.preventDefault();document.getElementById('dz-'+tool).classList.add('drag-over');}
+function handleDrop(e,tool){
+  e.preventDefault(); document.getElementById('dz-'+tool).classList.remove('drag-over');
+  if(e.dataTransfer.files.length) processFiles(e.dataTransfer.files,tool);
+}
+function addFiles(e,tool){processFiles(e.target.files,tool);e.target.value='';}
+
+function processFiles(newFiles,tool){
+  const needPDF=['merge','split','pdf2img','grayscale'].includes(tool);
+  Array.from(newFiles).forEach(f=>{
+    const ok=needPDF?(f.type==='application/pdf'||f.name.endsWith('.pdf')):f.type.startsWith('image/');
+    if(!ok){showNotif('❌ '+(needPDF?'ត្រូវការ PDF':'ត្រូវការរូបភាព')+': '+f.name,'error');return;}
+    if(['split','pdf2img','grayscale','a4print'].includes(tool)) files[tool]=[f];
+    else files[tool].push(f);
+  });
+  renderFileList(tool);
+  if(tool==='split'&&files.split.length) loadSplitPreview();
+  if(tool==='a4print'&&files.a4print.length) loadPhoto();
+}
+
+function renderFileList(tool){
+  const el=document.getElementById('fl-'+tool);
+  el.innerHTML='';
+  files[tool].forEach((f,i)=>{
+    const pd=f.type==='application/pdf'||f.name.endsWith('.pdf');
+    el.innerHTML+=`<div class="file-item">
+      <span class="file-icon">${pd?'📄':'🖼️'}</span>
+      <span class="file-name">${f.name}</span>
+      <span class="file-size">${fmtSize(f.size)}</span>
+      <button class="remove-btn" onclick="removeFile('${tool}',${i})">✕</button>
+    </div>`;
+  });
+}
+
+function removeFile(tool,i){
+  files[tool].splice(i,1); renderFileList(tool);
+  if(tool==='split'){
+    if(!files.split.length){
+      document.getElementById('split-settings').style.display='none';
+      document.getElementById('split-pages-preview').style.display='none';
+      document.getElementById('btn-split').style.display='none';
+    } else loadSplitPreview();
+  }
+  if(tool==='a4print'&&!files.a4print.length){
+    photoImg=null;
+    document.getElementById('a4-preview-outer').style.display='none';
+  }
+}
+
+function fmtSize(b){
+  if(b<1024)return b+' B';
+  if(b<1048576)return(b/1024).toFixed(1)+' KB';
+  return(b/1048576).toFixed(1)+' MB';
+}
+
+/* ─── PROGRESS / RESULT ─── */
+function setProgress(tool,pct,txt){
+  document.getElementById('prog-'+tool).classList.add('visible');
+  document.getElementById('prog-'+tool+'-fill').style.width=pct+'%';
+  if(txt) document.getElementById('prog-'+tool+'-text').textContent=txt;
+}
+function hideProgress(tool){document.getElementById('prog-'+tool).classList.remove('visible');}
+function showResult(tool,html){const el=document.getElementById('res-'+tool);el.innerHTML=html;el.classList.add('visible');}
+function dlBlob(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),5000);
+}
+
+/* ═══════════════════════════
+   MERGE
+═══════════════════════════ */
+async function mergePDFs(){
+  if(files.merge.length<2){showNotif('⚠️ ត្រូវការ PDF យ៉ាងតិច 2','error');return;}
+  const btn=document.querySelector('#panel-merge .process-btn');btn.disabled=true;
+  setProgress('merge',10,'ផ្ទុក...');
+  try{
+    const out=await PDFLib.PDFDocument.create();
+    for(let i=0;i<files.merge.length;i++){
+      setProgress('merge',10+i/files.merge.length*85,`ផ្គុំ ${i+1}/${files.merge.length}...`);
+      const pdf=await PDFLib.PDFDocument.load(await files.merge[i].arrayBuffer());
+      (await out.copyPages(pdf,pdf.getPageIndices())).forEach(p=>out.addPage(p));
+    }
+    setProgress('merge',97,'រក្សាទុក...');
+    const blob=new Blob([await out.save()],{type:'application/pdf'});
+    window._mergeBlob=blob;
+    setProgress('merge',100,'រួចរាល់!');
+    showResult('merge',`<div class="result-card"><div class="result-info"><h4>✅ ផ្គុំជោគជ័យ!</h4><p>${files.merge.length} ឯកសារ → 1 (${fmtSize(blob.size)})</p></div><button class="download-btn" onclick="dlBlob(window._mergeBlob,'merged.pdf')">⬇️ ទាញយក PDF</button></div>`);
+    showNotif('✅ ផ្គុំ PDF ជោគជ័យ!','success');
+  }catch(e){showNotif('❌ '+e.message,'error');console.error(e);}
+  btn.disabled=false;setTimeout(()=>hideProgress('merge'),2000);
+}
+
+/* ═══════════════════════════
+   SPLIT
+═══════════════════════════ */
+async function loadSplitPreview(){
+  setProgress('split',20,'ផ្ទុក...');
+  document.getElementById('split-settings').style.display='flex';
+  document.getElementById('btn-split').style.display='inline-flex';
+  try{
+    const pdf=await pdfjsLib.getDocument({data:await files.split[0].arrayBuffer()}).promise;
+    splitTotalPages=pdf.numPages;
+    splitSelectedPages=Array.from({length:splitTotalPages},(_,i)=>i+1);
+    const grid=document.getElementById('pages-grid');grid.innerHTML='';
+    if(document.getElementById('split-mode').value==='range')
+      document.getElementById('split-pages-preview').style.display='block';
+    for(let i=1;i<=splitTotalPages;i++){
+      setProgress('split',20+i/splitTotalPages*72,`ផ្ទុកទំព័រ ${i}/${splitTotalPages}...`);
+      const pg=await pdf.getPage(i);
+      const vp=pg.getViewport({scale:.25});
+      const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+      await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+      const th=document.createElement('div');th.className='page-thumb selected';th.dataset.page=i;
+      th.innerHTML=`<span>ទំព័រ ${i}</span>`;th.prepend(cv);th.onclick=()=>togglePage(th,i);
+      grid.appendChild(th);
+    }
+    setProgress('split',100,'រួចរាល់!');setTimeout(()=>hideProgress('split'),900);
+  }catch(e){showNotif('❌ '+e.message,'error');}
+}
+
+function togglePage(el,p){
+  if(splitSelectedPages.includes(p)){splitSelectedPages=splitSelectedPages.filter(x=>x!==p);el.classList.remove('selected');}
+  else{splitSelectedPages.push(p);splitSelectedPages.sort((a,b)=>a-b);el.classList.add('selected');}
+}
+function toggleSplitMode(){
+  const m=document.getElementById('split-mode').value;
+  document.getElementById('split-pages-preview').style.display=m==='range'?'block':'none';
+  document.getElementById('split-n-group').style.display=m==='every'?'flex':'none';
+}
+
+async function splitPDF(){
+  if(!files.split.length){showNotif('⚠️ ត្រូវការ PDF','error');return;}
+  const mode=document.getElementById('split-mode').value;
+  const btn=document.getElementById('btn-split');btn.disabled=true;
+  setProgress('split',10,'ផ្ទុក...');
+  try{
+    const src=await PDFLib.PDFDocument.load(await files.split[0].arrayBuffer());
+    const tot=src.getPageCount();
+    let groups=[];
+    if(mode==='all') groups=Array.from({length:tot},(_,i)=>[i]);
+    else if(mode==='range') groups=splitSelectedPages.map(p=>[p-1]);
+    else{const n=parseInt(document.getElementById('split-n').value)||1;for(let i=0;i<tot;i+=n)groups.push(Array.from({length:Math.min(n,tot-i)},(_,j)=>i+j));}
+    const zip=new JSZip();
+    for(let g=0;g<groups.length;g++){
+      setProgress('split',10+g/groups.length*84,`ចែក ${g+1}/${groups.length}...`);
+      const nd=await PDFLib.PDFDocument.create();
+      (await nd.copyPages(src,groups[g])).forEach(p=>nd.addPage(p));
+      zip.file(`page_${g+1}.pdf`,await nd.save());
+    }
+    setProgress('split',97,'ZIP...');
+    const zb=await zip.generateAsync({type:'blob'});
+    window._splitBlob=zb;setProgress('split',100,'រួចរាល់!');
+    showResult('split',`<div class="result-card"><div class="result-info"><h4>✅ ចែកជោគជ័យ!</h4><p>បានបង្កើត ${groups.length} ឯកសារ</p></div><button class="download-btn" onclick="dlBlob(window._splitBlob,'split_pages.zip')">⬇️ ZIP</button></div>`);
+    showNotif('✅ ចែក PDF ជោគជ័យ!','success');
+  }catch(e){showNotif('❌ '+e.message,'error');console.error(e);}
+  btn.disabled=false;setTimeout(()=>hideProgress('split'),2000);
+}
+
+/* ═══════════════════════════
+   PDF → IMAGES
+═══════════════════════════ */
+async function pdfToImages(){
+  if(!files.pdf2img.length){showNotif('⚠️ ត្រូវការ PDF','error');return;}
+  const btn=document.querySelector('#panel-pdf2img .process-btn');btn.disabled=true;
+  const scale=parseFloat(document.getElementById('img-dpi').value);
+  const fmt=document.getElementById('img-format').value;
+  setProgress('pdf2img',5,'ផ្ទុក...');
+  try{
+    const pdf=await pdfjsLib.getDocument({data:await files.pdf2img[0].arrayBuffer()}).promise;
+    const tot=pdf.numPages; const zip=new JSZip(); const prev=[];
+    for(let i=1;i<=tot;i++){
+      setProgress('pdf2img',5+i/tot*88,`បំប្លែង ${i}/${tot}...`);
+      const pg=await pdf.getPage(i);const vp=pg.getViewport({scale});
+      const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+      await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+      const du=cv.toDataURL('image/'+fmt,.92);
+      const b64=du.split(',')[1];const bin=atob(b64);const arr=new Uint8Array(bin.length);
+      for(let j=0;j<bin.length;j++)arr[j]=bin.charCodeAt(j);
+      zip.file(`page_${i}.${fmt==='jpeg'?'jpg':'png'}`,arr);
+      if(i<=6)prev.push(du);
+    }
+    setProgress('pdf2img',97,'ZIP...');
+    const zb=await zip.generateAsync({type:'blob'});window._p2iBlob=zb;
+    setProgress('pdf2img',100,'រួចរាល់!');
+    showResult('pdf2img',`<div class="result-card"><div class="result-info"><h4>✅ ${tot} ទំព័រ → ${tot} រូបភាព</h4></div><button class="download-btn" onclick="dlBlob(window._p2iBlob,'pdf_images.zip')">⬇️ ZIP</button></div><div class="img-preview-grid">${prev.map(u=>`<img src="${u}">`).join('')}</div>`);
+    showNotif('✅ បំប្លែងជោគជ័យ!','success');
+  }catch(e){showNotif('❌ '+e.message,'error');console.error(e);}
+  btn.disabled=false;setTimeout(()=>hideProgress('pdf2img'),2000);
+}
+
+/* ═══════════════════════════
+   IMAGES → PDF
+═══════════════════════════ */
+async function imagesToPDF(){
+  if(!files.img2pdf.length){showNotif('⚠️ ត្រូវការរូបភាព','error');return;}
+  const btn=document.querySelector('#panel-img2pdf .process-btn');btn.disabled=true;
+  const sz=document.getElementById('img2pdf-size').value;
+  const or=document.getElementById('img2pdf-orient').value;
+  setProgress('img2pdf',5,'...');
+  try{
+    const pdf=await PDFLib.PDFDocument.create();
+    for(let i=0;i<files.img2pdf.length;i++){
+      setProgress('img2pdf',5+i/files.img2pdf.length*88,`${i+1}/${files.img2pdf.length}...`);
+      const buf=await files.img2pdf[i].arrayBuffer();
+      const mime=files.img2pdf[i].type;
+      let img=mime==='image/png'?await pdf.embedPng(buf):await pdf.embedJpg(buf);
+      const iW=img.width,iH=img.height;
+      let pW=595.28,pH=841.89;
+      if(sz==='letter'){pW=612;pH=792;}
+      else if(sz==='fit'){pW=iW;pH=iH;}
+      const land=or==='landscape'||(or==='auto'&&iW>iH);
+      if(land&&sz!=='fit')[pW,pH]=[pH,pW];
+      const page=pdf.addPage([pW,pH]);
+      const m=sz==='fit'?0:18;
+      const sc=Math.min((pW-m*2)/iW,(pH-m*2)/iH);
+      page.drawImage(img,{x:(pW-iW*sc)/2,y:(pH-iH*sc)/2,width:iW*sc,height:iH*sc});
+    }
+    setProgress('img2pdf',97,'...');
+    const blob=new Blob([await pdf.save()],{type:'application/pdf'});
+    window._i2pBlob=blob;setProgress('img2pdf',100,'រួចរាល់!');
+    showResult('img2pdf',`<div class="result-card"><div class="result-info"><h4>✅ ${files.img2pdf.length} រូបភាព → PDF (${fmtSize(blob.size)})</h4></div><button class="download-btn" onclick="dlBlob(window._i2pBlob,'images.pdf')">⬇️ PDF</button></div>`);
+    showNotif('✅ បំប្លែងជោគជ័យ!','success');
+  }catch(e){showNotif('❌ '+e.message,'error');console.error(e);}
+  btn.disabled=false;setTimeout(()=>hideProgress('img2pdf'),2000);
+}
+
+/* ═══════════════════════════
+   GRAYSCALE
+═══════════════════════════ */
+async function grayscalePDF(){
+  if(!files.grayscale.length){showNotif('⚠️ ត្រូវការ PDF','error');return;}
+  const btn=document.querySelector('#panel-grayscale .process-btn');btn.disabled=true;
+  setProgress('grayscale',5,'ផ្ទុក...');
+  try{
+    const src=await pdfjsLib.getDocument({data:await files.grayscale[0].arrayBuffer()}).promise;
+    const tot=src.numPages;const out=await PDFLib.PDFDocument.create();
+    for(let i=1;i<=tot;i++){
+      setProgress('grayscale',5+i/tot*88,`ប្រែ ${i}/${tot}...`);
+      const pg=await src.getPage(i);const vp=pg.getViewport({scale:2});
+      const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+      const ctx=cv.getContext('2d');
+      await pg.render({canvasContext:ctx,viewport:vp}).promise;
+      const d=ctx.getImageData(0,0,cv.width,cv.height);
+      for(let j=0;j<d.data.length;j+=4){const g=.299*d.data[j]+.587*d.data[j+1]+.114*d.data[j+2];d.data[j]=d.data[j+1]=d.data[j+2]=g;}
+      ctx.putImageData(d,0,0);
+      const b64=cv.toDataURL('image/jpeg',.92).split(',')[1];
+      const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)arr[j]=bin.charCodeAt(j);
+      const em=await out.embedJpg(arr);
+      const v=pg.getViewport({scale:1});const np=out.addPage([v.width,v.height]);
+      np.drawImage(em,{x:0,y:0,width:v.width,height:v.height});
+    }
+    setProgress('grayscale',97,'...');
+    const blob=new Blob([await out.save()],{type:'application/pdf'});
+    window._gsBlob=blob;setProgress('grayscale',100,'រួចរាល់!');
+    showResult('grayscale',`<div class="result-card"><div class="result-info"><h4>✅ ${tot} ទំព័រ → ខ្មៅ-ស (${fmtSize(blob.size)})</h4></div><button class="download-btn" onclick="dlBlob(window._gsBlob,'grayscale.pdf')">⬇️ PDF</button></div>`);
+    showNotif('✅ ប្រែខ្មៅ-ស ជោគជ័យ!','success');
+  }catch(e){showNotif('❌ '+e.message,'error');console.error(e);}
+  btn.disabled=false;setTimeout(()=>hideProgress('grayscale'),2000);
+}
+
+/* ══════════════════════════════════════════
+   A4 PHOTO PRINT
+══════════════════════════════════════════ */
+
+function loadPhoto(){
+  if(!files.a4print[0])return;
+  const url=URL.createObjectURL(files.a4print[0]);
+  const im=new Image();
+  im.onload=()=>{
+    photoImg=im;
+    URL.revokeObjectURL(url);
+    updatePreview();
+  };
+  im.src=url;
+}
+
+function updatePreview(){
+  if(!photoImg) return;
+  const s=SIZES[curSize];
+  const marginMM=Math.max(0,parseFloat(document.getElementById('a4-margin').value)||8);
+  const gapMM=Math.max(0,parseFloat(document.getElementById('a4-gap').value)||3);
+  const cutLines=document.getElementById('a4-cutlines').value==='yes';
+  const copiesInput=parseInt(document.getElementById('a4-copies').value)||0;
+
+  const photoW_mm=s.wCm*10, photoH_mm=s.hCm*10;
+  const {cols,rows}=calcLayout(s,marginMM,gapMM);
+  const perPage=cols*rows;
+  const totalCopies=copiesInput>0?Math.min(copiesInput,perPage):perPage;
+
+  // Update stats
+  document.getElementById('prev-size').innerHTML=`${s.label} <small>cm</small>`;
+  document.getElementById('prev-count').innerHTML=`${totalCopies} <small>ក្បាល</small>`;
+  document.getElementById('prev-grid').innerHTML=`${cols} × ${rows}`;
+  document.getElementById('ideal-ratio').textContent=`${s.wCm}:${s.hCm}`;
+
+  // Rebuild size cards with updated per-page counts
+  buildSizeCards();
+
+  // Draw canvas preview
+  const MM=3.0;  // px per mm in preview
+  const cW=210*MM, cH=297*MM;
+  const cv=document.getElementById('a4-preview-canvas');
+  cv.width=cW; cv.height=cH;
+  const ctx=cv.getContext('2d');
+
+  // White page
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,cW,cH);
+
+  let placed=0;
+  const photoRatio=s.wCm/s.hCm;
+  const srcRatio=photoImg.naturalWidth/photoImg.naturalHeight;
+
+  for(let r=0;r<rows&&placed<totalCopies;r++){
+    for(let c=0;c<cols&&placed<totalCopies;c++){
+      const x=(marginMM+c*(photoW_mm+gapMM))*MM;
+      const y=(marginMM+r*(photoH_mm+gapMM))*MM;
+      const pw=photoW_mm*MM, ph=photoH_mm*MM;
+
+      // Cover crop draw
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x,y,pw,ph); ctx.clip();
+      let sx=0,sy=0,sw=photoImg.naturalWidth,sh=photoImg.naturalHeight;
+      if(srcRatio>photoRatio){sw=Math.round(sh*photoRatio);sx=Math.round((photoImg.naturalWidth-sw)/2);}
+      else{sh=Math.round(sw/photoRatio);sy=Math.round((photoImg.naturalHeight-sh)/2);}
+      ctx.drawImage(photoImg,sx,sy,sw,sh,x,y,pw,ph);
+      ctx.restore();
+
+      // Cut lines
+      if(cutLines){
+        ctx.strokeStyle='rgba(160,160,160,0.7)';
+        ctx.lineWidth=0.6;
+        ctx.setLineDash([2.5,2.5]);
+        ctx.strokeRect(x,y,pw,ph);
+        ctx.setLineDash([]);
+      }
+      placed++;
+    }
+  }
+  // Page shadow border
+  ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.strokeRect(0.5,0.5,cW-1,cH-1);
+
+  document.getElementById('a4-preview-outer').style.display='block';
+}
+
+/* Generate final print-quality PDF */
+async function a4PrintPDF(){
+  if(!files.a4print[0]){showNotif('⚠️ ត្រូវការរូបភាព','error');return;}
+  if(!photoImg){showNotif('⚠️ ទំហំរូបមិនទាន់ផ្ទុក','error');return;}
+  const btn=document.querySelector('#panel-a4print .process-btn');btn.disabled=true;
+
+  const s=SIZES[curSize];
+  const marginMM=Math.max(0,parseFloat(document.getElementById('a4-margin').value)||8);
+  const gapMM=Math.max(0,parseFloat(document.getElementById('a4-gap').value)||3);
+  const cutLines=document.getElementById('a4-cutlines').value==='yes';
+  const copiesInput=parseInt(document.getElementById('a4-copies').value)||0;
+
+  const {cols,rows}=calcLayout(s,marginMM,gapMM);
+  const perPage=cols*rows;
+  const totalCopies=copiesInput>0?Math.min(copiesInput,perPage):perPage;
+
+  const mmToPt=72/25.4;
+  const A4W=210*mmToPt, A4H=297*mmToPt;
+  const photoW_pt=s.wCm*10*mmToPt, photoH_pt=s.hCm*10*mmToPt;
+  const marginPt=marginMM*mmToPt, gapPt=gapMM*mmToPt;
+
+  setProgress('a4print',10,'រៀបចំរូបភាព...');
+  try{
+    /* 1. Render photo at 300 DPI to EXACT ratio using cover-crop */
+    const DPI=300;
+    const pxW=Math.round(s.wCm/2.54*DPI);
+    const pxH=Math.round(s.hCm/2.54*DPI);
+    const cv=document.createElement('canvas');cv.width=pxW;cv.height=pxH;
+    const ctx=cv.getContext('2d');
+
+    // Cover crop
+    const photoRatio=pxW/pxH;
+    const srcRatio=photoImg.naturalWidth/photoImg.naturalHeight;
+    let sx=0,sy=0,sw=photoImg.naturalWidth,sh=photoImg.naturalHeight;
+    if(srcRatio>photoRatio){sw=Math.round(sh*photoRatio);sx=Math.round((photoImg.naturalWidth-sw)/2);}
+    else{sh=Math.round(sw/photoRatio);sy=Math.round((photoImg.naturalHeight-sh)/2);}
+    ctx.drawImage(photoImg,sx,sy,sw,sh,0,0,pxW,pxH);
+
+    const b64=cv.toDataURL('image/jpeg',.95).split(',')[1];
+    const bin=atob(b64); const jpgBytes=new Uint8Array(bin.length);
+    for(let j=0;j<bin.length;j++)jpgBytes[j]=bin.charCodeAt(j);
+
+    setProgress('a4print',45,'បង្កើត PDF...');
+
+    /* 2. Build PDF page */
+    const pdf=await PDFLib.PDFDocument.create();
+    const page=pdf.addPage([A4W,A4H]);
+    const embImg=await pdf.embedJpg(jpgBytes);
+
+    setProgress('a4print',65,'ដាក់រូប...');
+    const cutColor=PDFLib.rgb(.65,.65,.65);
+    let placed=0;
+    for(let r=0;r<rows&&placed<totalCopies;r++){
+      for(let c=0;c<cols&&placed<totalCopies;c++){
+        const x=marginPt+c*(photoW_pt+gapPt);
+        const y=A4H-marginPt-(r+1)*photoH_pt-r*gapPt;
+        page.drawImage(embImg,{x,y,width:photoW_pt,height:photoH_pt});
+        if(cutLines){
+          const da=[2.5,2.5];const th=.4;
+          page.drawLine({start:{x,y:y+photoH_pt},end:{x:x+photoW_pt,y:y+photoH_pt},thickness:th,color:cutColor,dashArray:da});
+          page.drawLine({start:{x,y},end:{x:x+photoW_pt,y},thickness:th,color:cutColor,dashArray:da});
+          page.drawLine({start:{x,y},end:{x,y:y+photoH_pt},thickness:th,color:cutColor,dashArray:da});
+          page.drawLine({start:{x:x+photoW_pt,y},end:{x:x+photoW_pt,y:y+photoH_pt},thickness:th,color:cutColor,dashArray:da});
+        }
+        placed++;
+      }
+    }
+    setProgress('a4print',92,'រក្សាទុក...');
+    const blob=new Blob([await pdf.save()],{type:'application/pdf'});
+    window._a4Blob=blob;
+    setProgress('a4print',100,'រួចរាល់!');
+    showResult('a4print',`
+      <div class="result-card">
+        <div class="result-info">
+          <h4>✅ បង្កើតជោគជ័យ!</h4>
+          <p>${placed} ក្បាល ทំហំ ${s.label} ក្នុង A4 · ${fmtSize(blob.size)}</p>
+        </div>
+        <button class="download-btn" onclick="dlBlob(window._a4Blob,'id_photo_a4.pdf')">⬇️ ទាញយក PDF</button>
+      </div>`);
+    showNotif('✅ PDF ត្រៀមបោះពុម្ព!','success');
+  }catch(e){showNotif('❌ '+e.message,'error');console.error(e);}
+  btn.disabled=false;setTimeout(()=>hideProgress('a4print'),2000);
+}
+
+init();
+</script>
+</body>
+</html>
